@@ -8,7 +8,7 @@ Stop mode | Can wake up from any EXTI. You can wake up from specific peripheral 
 Standby mode | Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin, IWDG reset
 Shutdown mode | Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin
 
-## Sleep Mode
+### Sleep Mode
 Probably one of the simplest modes to set up.  
 ```
 void EnterSleepMode(void)
@@ -23,7 +23,7 @@ void EnterSleepMode(void)
 }
 ```
 
-## Stop Mode
+### Stop Mode
 To wake up from a UART receive event, there are some HAL configurations to call as seen in the code below.
 Any pin with EXTI will wake up from Stop Mode.
 * In the UARTx Clock configuration, HSI must be selected. 
@@ -60,7 +60,7 @@ void EnterStopMode(void)
 }
 ```
 
-## Standby Mode
+### Standby Mode
 We set the GPIO pin for EXTI, not SYS_WKUP. That way we can still read the pin.
 * Only GPIO pins with SYS_WKUP can be used as EXTI to wake up from Standby mode.
 ```
@@ -81,7 +81,7 @@ void EnterStandbyMode(void)
 }
 ```
 
-## Shutdown Mode
+### Shutdown Mode
 We set the GPIO pin for EXTI, not SYS_WKUP. That way we can still read the pin.
 * Only GPIO pins with SYS_WKUP can be used as EXTI to wake up from Shutdown mode.
 ```
