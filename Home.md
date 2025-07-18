@@ -7,3 +7,94 @@ Sleep mode | Can wake up from any interrupt |
 Stop mode | Can wake up from any EXTI. You can wake up from specific peripheral events. | UART must be configure with HSI
 Standby mode | Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin, IWDG reset
 Shutdown mode | Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin
+
+## Sleep Mode
+Probably one of the simplest modes to set up.  
+```
+void EnterSleepMode(void)
+{
+	HAL_SuspendTick();
+
+	LED_Off();
+
+	HAL_PWR_EnterSLEEPMode(PWR_LOWPOWERREGULATOR_ON, PWR_SLEEPENTRY_WFI);
+
+	HAL_ResumeTick();
+}
+```
+
+## Stop Mode
+To wake up from a UART receive event, there are some HAL configurations to call as seen in the code below.
+* In the UARTx Clock configuration, HSI must be selected. 
+```
+void EnterStopMode(void)
+{
+	UART_WakeUpTypeDef WakeUpSelection = {0};
+
+	HAL_SuspendTick();
+
+	LED_Off();
+
+	// configure UART for Wakeup
+	WakeUpSelection.WakeUpEvent = UART_WAKEUP_ON_STARTBIT;
+	if (HAL_UARTEx_StopModeWakeUpSourceConfig(&huart2, WakeUpSelection) != HAL_OK)
+	{
+		Error_Handler();
+	}
+	__HAL_UART_ENABLE_IT(&huart2, UART_IT_WUF);
+	if(HAL_UARTEx_EnableStopMode(&huart2) != HAL_OK)
+	{
+		Error_Handler();
+	}
+
+	HSI_SystemClock_Config();
+
+	HAL_PWR_EnterSTOPMode(PWR_LOWPOWERREGULATOR_ON, PWR_STOPENTRY_WFI);
+
+	HAL_UARTEx_DisableStopMode(&huart2);
+
+	RunClockConfig(); // calls SystemClock_Config()
+
+	HAL_ResumeTick();
+}
+```
+
+## Standby Mode
+
+```
+void EnterStandbyMode(void)
+{
+	HAL_SuspendTick();
+
+	LED_Off();
+
+	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WUF2); // PWR_FLAG_WUF2
+	HAL_PWR_EnableWakeUpPin(PWR_WAKEUP_PIN2_LOW); // PWR_WAKEUP_PIN2_LOW
+
+	HAL_PWR_EnterSTANDBYMode();
+
+	RunClockConfig(); // calls SystemClock_Config()
+
+	HAL_ResumeTick();
+}
+```
+
+## Shutdown Mode
+
+```
+void EnterShutdownMode(void)
+{
+	HAL_SuspendTick();
+
+	LED_Off();
+
+	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WUF2); // PWR_FLAG_WUF2
+	HAL_PWR_EnableWakeUpPin(PWR_WAKEUP_PIN2_LOW); // PWR_WAKEUP_PIN2_LOW
+
+	HAL_PWREx_EnterSHUTDOWNMode();
+
+	RunClockConfig(); // calls SystemClock_Config()
+
+	HAL_ResumeTick();
+}
+```
