@@ -25,6 +25,7 @@ void EnterSleepMode(void)
 
 ## Stop Mode
 To wake up from a UART receive event, there are some HAL configurations to call as seen in the code below.
+Any pin with EXTI will wake up from Stop Mode.
 * In the UARTx Clock configuration, HSI must be selected. 
 ```
 void EnterStopMode(void)
@@ -60,7 +61,8 @@ void EnterStopMode(void)
 ```
 
 ## Standby Mode
-
+We set the GPIO pin for EXTI, not SYS_WKUP. That way we can still read the pin.
+* Only GPIO pins with SYS_WKUP can be used as EXTI to wake up from Standby mode.
 ```
 void EnterStandbyMode(void)
 {
@@ -80,7 +82,8 @@ void EnterStandbyMode(void)
 ```
 
 ## Shutdown Mode
-
+We set the GPIO pin for EXTI, not SYS_WKUP. That way we can still read the pin.
+* Only GPIO pins with SYS_WKUP can be used as EXTI to wake up from Shutdown mode.
 ```
 void EnterShutdownMode(void)
 {
