@@ -93,5 +93,5 @@ void EnterShutdownMode(void)
 ### Configuring GPIO's for EXTI
 We have 2 GPIO pins that we'll be using for demonstration. The Nucleo Blue button is a GPIO pin with SYS_WKUP. We have a 2nd button on PB2 that does not have SYS_WKUP.
 * GPIO pins that have a SYS_WKUP feature can be configured as EXTI. If configure as EXTI, this pin can wake up the STM32 from any mode.
-   * GPIO pins configured as SYS_WKUP, can only wake up the STM32 in Standby and Shutdown mode.
+* GPIO pins configured as SYS_WKUP, can only wake up the STM32 in Standby and Shutdown mode.
 * GPIO pins that do not have SYS_WKUP and configured as EXTI, can only wake up the STM32 in Sleep or Stop mode. 
