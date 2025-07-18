@@ -5,11 +5,11 @@ This project will show you the different power modes that you can enter and wake
 | --- | --- | --- |
 Sleep mode | Can wake up from any interrupt | 
 Stop mode | Can wake up from any EXTI. You can wake up from specific peripheral events. | UART must be configure with HSI
-Standby mode | Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin, IWDG reset
-Shutdown mode | Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin
+Standby mode | Can wake up from any SYS_WKUP pin configured as EXTI. Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin, IWDG reset
+Shutdown mode | Can wake up from any SYS_WKUP pin configured as EXTI. Wake up from WKUP pin edge, RTC event, TAMP event, external reset on NRST pin
 
 ### Sleep Mode
-Probably one of the simplest modes to set up.  
+* Because SysTick is an interrupt, we have to suspend it prior to entering sleep mode, else SysTick will wake up the STM32
 ```
 void EnterSleepMode(void)
 {
@@ -32,8 +32,6 @@ void EnterStopMode(void)
 {
 	UART_WakeUpTypeDef WakeUpSelection = {0};
 
-	HAL_SuspendTick();
-
 	LED_Off();
 
 	// configure UART for Wakeup
@@ -55,8 +53,6 @@ void EnterStopMode(void)
 	HAL_UARTEx_DisableStopMode(&huart2);
 
 	RunClockConfig(); // calls SystemClock_Config()
-
-	HAL_ResumeTick();
 }
 ```
 
@@ -66,8 +62,6 @@ void EnterStopMode(void)
 ```
 void EnterStandbyMode(void)
 {
-	HAL_SuspendTick();
-
 	LED_Off();
 
 	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WUF2); // PWR_FLAG_WUF2
@@ -76,8 +70,6 @@ void EnterStandbyMode(void)
 	HAL_PWR_EnterSTANDBYMode();
 
 	RunClockConfig(); // calls SystemClock_Config()
-
-	HAL_ResumeTick();
 }
 ```
 
@@ -87,8 +79,6 @@ void EnterStandbyMode(void)
 ```
 void EnterShutdownMode(void)
 {
-	HAL_SuspendTick();
-
 	LED_Off();
 
 	__HAL_PWR_CLEAR_FLAG(PWR_FLAG_WUF2); // PWR_FLAG_WUF2
@@ -97,8 +87,6 @@ void EnterShutdownMode(void)
 	HAL_PWREx_EnterSHUTDOWNMode();
 
 	RunClockConfig(); // calls SystemClock_Config()
-
-	HAL_ResumeTick();
 }
 ```
 
